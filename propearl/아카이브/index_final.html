@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Scrapbook Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #1a1a1a;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* ── 캔버스 (1447×1080 고정) ── */
+        .portfolio-canvas {
+            position: relative;
+            width: 1447px;
+            height: 1080px;
+            background-image: url('images/bg.png');
+            background-size: cover;
+            background-position: center;
+            overflow: hidden;
+        }
+
+        /* ── 공통 요소 ── */
+        .sticker    { position: absolute; display: block; cursor: pointer; }
+        .decoration { position: absolute; }
+        .portfolio-center { pointer-events: none; }
+
+        .sticker img,
+        .decoration img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: filter 0.2s ease;
+        }
+
+        /* ── 호버 wiggle ── */
+        .sticker:hover img,
+        .decoration:hover img {
+            filter: drop-shadow(0 8px 16px rgba(0,0,0,0.45));
+            animation: wiggle 0.3s ease-in-out infinite alternate;
+        }
+
+        @keyframes wiggle {
+            0%   { transform: rotate(-3deg) scale(1.05); }
+            100% { transform: rotate(3deg)  scale(1.05); }
+        }
+
+        /* ── 이메일 ── */
+        .email-tag {
+            position: absolute;
+            top: 18px;
+            right: 18px;
+            font-family: 'Caveat', cursive;
+            font-size: 18px;
+            font-weight: 700;
+            color: rgba(255,255,255,0.82);
+            letter-spacing: 0.03em;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* ── 툴팁 ── */
+        #tooltip {
+            position: fixed;
+            font-family: 'Arial', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: #fff;
+            letter-spacing: 0.06em;
+            text-shadow: 0 1px 6px rgba(0,0,0,0.6);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            white-space: nowrap;
+            z-index: 9999;
+        }
+        #tooltip.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ════════════════════════════════
+           요소별 위치 & 크기
+        ════════════════════════════════ */
+
+        /* Portfolio */
+        .portfolio-center { top: 296px; left: 271px; width: 950px; }
+
+        /* 테이프 */
+        .tape-beige { top: 974px; left: 999px; width: 193px; transform: rotate(-10deg); }
+
+        /* 별 */
+        .star-1 { top: 116px; left: 25px;   width: 156px; transform: rotate(12deg);  }
+        .star-3 { top: 3px;   left: 153px;  width: 50px;  transform: rotate(8deg);   }
+        .star-4 { top: 246px; left: 171px;  width: 80px;  transform: rotate(22deg);  }
+        .star-5 { top: 8px;   left: 1092px; width: 45px;  transform: rotate(-8deg);  }
+
+        /* 클립 */
+        .clip-red    { top: 168px; left: 1372px; width: 80px;  transform: rotate(12deg);  }
+        .clip-yellow { top: 973px; left: 588px;  width: 100px; transform: rotate(-25deg); }
+        .clip-blue   { top: 674px; left: 560px;  width: 100px; transform: rotate(10deg);  }
+
+        /* 장식 */
+        .todo-memo     { top: 19px;  left: 204px; width: 360px; transform: rotate(4deg); pointer-events: none; }
+        .tree-deco     { top: 4px;   left: 536px; width: 435px; }
+        .pencil-holder { top: 811px; left: 536px; width: 150px; transform: rotate(5deg); pointer-events: none; }
+
+        /* 링크 스티커 */
+        .magnifier-link { top: 90px;  left: 953px;  width: 400px; transform: rotate(-8deg); }
+        .mirror-link    { top: 392px; left: 24px;   width: 280px; transform: rotate(-4deg);  }
+        .brush-link     { top: 661px; left: 44px;   width: 195px; }
+        .person01-link  { top: 687px; left: 227px;  width: 347px; transform: rotate(-2deg);  }
+        .pig-link       { top: 662px; left: 660px;  width: 380px; }
+        .whirlpool-link { top: 696px; left: 1050px; width: 372px; }
+        .person02-link  { top: 395px; left: 1134px; width: 347px; transform: rotate(5deg);   }
+    </style>
+</head>
+<body>
+<div class="portfolio-canvas">
+
+    <!-- Portfolio (맨 뒤 레이어) -->
+    <div class="decoration portfolio-center">
+        <img src="images/portfolio.png" alt="Portfolio">
+    </div>
+
+    <!-- 테이프 -->
+    <div class="decoration tape-beige"><img src="images/Sticker_01.png" alt="Tape"></div>
+
+    <!-- 별 -->
+    <div class="decoration star-1"><img src="images/star_01.png" alt="Star"></div>
+    <div class="decoration star-3"><img src="images/star_03.png" alt="Star"></div>
+    <div class="decoration star-4"><img src="images/star_02.png" alt="Star"></div>
+    <div class="decoration star-5"><img src="images/star_02.png" alt="Star"></div>
+
+    <!-- 클립 -->
+    <div class="decoration clip-red">   <img src="images/clip_03.png" alt="Clip"></div>
+    <div class="decoration clip-yellow"><img src="images/clip_01.png" alt="Clip"></div>
+    <div class="decoration clip-blue">  <img src="images/clip_02.png" alt="Clip"></div>
+
+    <!-- 장식 -->
+    <div class="decoration todo-memo">    <img src="images/memo.png"          alt="To Do List"></div>
+    <a href="https://ai.studio/apps/9658bcb7-bf38-4e0b-874c-b034b7fd7467?fullscreenApplet=true"
+       target="_blank" class="sticker tree-deco" data-tooltip="제너레이티브 인터렉션">
+        <img src="images/tree.png" alt="Tree">
+    </a>
+    <div class="decoration pencil-holder"><img src="images/pencil_holder.png" alt="Pencil Holder"></div>
+
+    <!-- 이메일 -->
+    <div class="email-tag">propearl77@gmail.com</div>
+
+    <!-- 링크 스티커 -->
+    <a href="https://ai.studio/apps/9bd45532-52c4-43f1-87f1-ab38256ac5c7?fullscreenApplet=true"
+       target="_blank" class="sticker magnifier-link" data-tooltip="제스처 인터렉션">
+        <img src="images/Magnifier.png" alt="Magnifier">
+    </a>
+
+    <a href="../마법거울/!DOCTYPE.html"
+       target="_blank" class="sticker mirror-link" data-tooltip="카메라 인터렉션">
+        <img src="images/mirror.png" alt="Mirror">
+    </a>
+
+    <a href="https://ai.studio/apps/1d6001ac-48a9-4531-8bc6-db35501cecdf?fullscreenApplet=true"
+       target="_blank" class="sticker brush-link" data-tooltip="마우스 인터렉션">
+        <img src="images/brush.png" alt="Brush">
+    </a>
+
+    <a href="https://ai.studio/apps/a7d9b257-e447-495f-9ef1-d964a0640139?fullscreenApplet=true"
+       target="_blank" class="sticker person01-link" data-tooltip="모션 인터렉션">
+        <img src="images/person01.png" alt="Person 01">
+    </a>
+
+    <a href="https://ai.studio/apps/dac89230-7fcf-48d9-95ee-92432eff629a?fullscreenApplet=true"
+       target="_blank" class="sticker pig-link" data-tooltip="마우스 인터렉션"
+       onclick="window.open(this.href,'_blank','width='+screen.width+',height='+screen.height+',top=0,left=0'); return false;">
+        <img src="images/pig.png" alt="Pig">
+    </a>
+
+    <a href="https://ai.studio/apps/336c33d7-b2ae-4aa4-be0c-176027d02d14?fullscreenApplet=true"
+       target="_blank" class="sticker whirlpool-link" data-tooltip="모션 인터렉션">
+        <img src="images/whirlpool.png" alt="Whirlpool">
+    </a>
+
+    <a href="../butterfly/index.html"
+       target="_blank" class="sticker person02-link" data-tooltip="모션 인터렉션">
+        <img src="images/person02.png" alt="Person 02">
+    </a>
+
+</div>
+
+<script>
+    /* ── 자율 크기조절 ── */
+    function scaleCanvas() {
+        const canvas = document.querySelector('.portfolio-canvas');
+        const scale  = Math.min(window.innerWidth / 1447, window.innerHeight / 1080);
+        canvas.style.transform       = `scale(${scale})`;
+        canvas.style.transformOrigin = 'center center';
+    }
+    scaleCanvas();
+    window.addEventListener('resize', scaleCanvas);
+
+    /* ── 몽환 호버 효과음 ── */
+    let audioCtx = null;
+    function getAudioCtx() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }
+
+    function playHoverSound() {
+        try {
+            const ctx   = getAudioCtx();
+            const t     = ctx.currentTime;
+            const notes = [523.25, 659.25, 783.99, 987.77]; // C5-E5-G5-B5
+
+            const delay         = ctx.createDelay(1.0);
+            const delayFeedback = ctx.createGain();
+            const delayMix      = ctx.createGain();
+            delay.delayTime.value    = 0.22;
+            delayFeedback.gain.value = 0.38;
+            delayMix.gain.value      = 0.35;
+            delay.connect(delayFeedback);
+            delayFeedback.connect(delay);
+            delay.connect(delayMix);
+            delayMix.connect(ctx.destination);
+
+            notes.forEach((freq, i) => {
+                const osc  = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type           = 'sine';
+                osc.frequency.value = freq * (1 + (i % 2 === 0 ? 0.003 : -0.003));
+                gain.gain.setValueAtTime(0,     t + i * 0.04);
+                gain.gain.linearRampToValueAtTime(0.022, t + i * 0.04 + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 1.1 + i * 0.08);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                gain.connect(delay);
+                osc.start(t + i * 0.04);
+                osc.stop(t + 1.5);
+            });
+        } catch(e) {}
+    }
+
+    document.querySelectorAll('.sticker, .decoration:not(.portfolio-center)').forEach(el => {
+        el.addEventListener('mouseenter', playHoverSound);
+    });
+
+    /* ── 툴팁 ── */
+    const tooltip = document.createElement('div');
+    tooltip.id = 'tooltip';
+    document.body.appendChild(tooltip);
+
+    document.querySelectorAll('[data-tooltip]').forEach(el => {
+        el.addEventListener('mouseenter', () => {
+            tooltip.textContent = el.dataset.tooltip;
+            tooltip.classList.add('visible');
+        });
+        el.addEventListener('mousemove', e => {
+            tooltip.style.left = (e.clientX + 14) + 'px';
+            tooltip.style.top  = (e.clientY - 38) + 'px';
+        });
+        el.addEventListener('mouseleave', () => tooltip.classList.remove('visible'));
+    });
+</script>
+</body>
+</html>

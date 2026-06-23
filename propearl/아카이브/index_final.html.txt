@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Scrapbook Portfolio</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .portfolio-canvas {
+            position: relative;
+            width: 1200px;
+            height: 900px;
+            background-image: url('images/bg.png');
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+            overflow: hidden;
+        }
+
+        /* 스티커 (링크 추가 전: div / 링크 추가 후: a 태그로 교체) */
+        .sticker {
+            position: absolute;
+            display: block;
+        }
+
+        .sticker img {
+            width: 100%;
+            height: auto;
+            display: block;
+            transition: filter 0.2s ease;
+        }
+
+        /* 링크 연결 후 활성화되는 호버 효과 */
+        a.sticker {
+            cursor: pointer;
+        }
+
+        a.sticker:hover img {
+            filter: drop-shadow(0 8px 14px rgba(0,0,0,0.45));
+            animation: wiggle 0.3s ease-in-out infinite alternate;
+        }
+
+        @keyframes wiggle {
+            0%   { transform: rotate(-3deg) scale(1.05); }
+            100% { transform: rotate(3deg)  scale(1.05); }
+        }
+
+        /* 클릭 불가 장식 요소 */
+        .decoration {
+            position: absolute;
+            pointer-events: none;
+        }
+
+        .decoration img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* ─── 각 요소 위치 & 크기 ─── */
+
+        /* 별 - 좌상단 */
+        .star-1 { top: 38px;  left: 15px;  width: 68px; transform: rotate(10deg);  }
+        .star-2 { top: 103px; left: 10px;  width: 72px; transform: rotate(-12deg); }
+        .star-3 { top: 12px;  left: 87px;  width: 40px; transform: rotate(8deg);   }
+        .star-4 { top: 196px; left: 55px;  width: 38px; transform: rotate(22deg);  }
+
+        /* 별 - 우상단 */
+        .star-5 { top: 22px; left: 1082px; width: 42px; transform: rotate(-8deg); }
+
+        /* 클립 */
+        .clip-red    { top: 15px;  left: 1092px; width: 55px; transform: rotate(15deg);  }
+        .clip-yellow { top: 615px; left: 448px;  width: 78px; transform: rotate(-25deg); }
+        .clip-blue   { top: 642px; left: 138px;  width: 74px; transform: rotate(10deg);  }
+
+        /* 테이프 */
+        .tape-beige { top: 742px; left: 858px;  width: 145px; transform: rotate(-12deg); }
+        .tape-blue  { top: 680px; left: 108px;  width: 125px; transform: rotate(15deg);  }
+
+        /* 중앙 Portfolio 찢어진 종이 */
+        .portfolio-center { top: 260px; left: 95px; width: 1000px; }
+
+        /* To-Do List Memo - 상단 좌측 */
+        .todo-memo { top: 22px; left: 195px; width: 210px; transform: rotate(3deg); }
+
+        /* Tree - 상단 중앙 */
+        .tree-deco { top: -12px; left: 445px; width: 200px; }
+
+        /* Magnifier - 우상단 */
+        .magnifier-link { top: 8px; left: 855px; width: 210px; transform: rotate(-8deg); }
+
+        /* Pencil holder - 하단 중앙 */
+        .pencil-holder { top: 628px; left: 435px; width: 82px; transform: rotate(5deg); }
+
+        /* 메인 스티커 링크 */
+        .mirror-link    { top: 198px; left: 5px;   width: 155px; transform: rotate(-4deg);  }
+        .brush-link     { top: 578px; left: 8px;   width: 115px; transform: rotate(-35deg); }
+        .person01-link  { top: 478px; left: 130px; width: 255px; transform: rotate(-2deg);  }
+        .pig-link       { top: 528px; left: 543px; width: 255px; }
+        .whirlpool-link { top: 462px; left: 805px; width: 255px; }
+        .person02-link  { top: 182px; left: 975px; width: 205px; transform: rotate(5deg);   }
+    </style>
+</head>
+<body>
+
+    <div class="portfolio-canvas">
+
+        <!-- 별 스티커 (좌상단) -->
+        <div class="decoration star-1"><img src="images/star_01.png" alt="Star"></div>
+        <div class="decoration star-2"><img src="images/star_01.png" alt="Star"></div>
+        <div class="decoration star-3"><img src="images/star_03.png" alt="Star"></div>
+        <div class="decoration star-4"><img src="images/star_02.png" alt="Star"></div>
+
+        <!-- 별 스티커 (우상단) -->
+        <div class="decoration star-5"><img src="images/star_02.png" alt="Star"></div>
+
+        <!-- 클립 -->
+        <div class="decoration clip-red"><img src="images/clip_03.png" alt="Clip"></div>
+        <div class="decoration clip-yellow"><img src="images/clip_01.png" alt="Clip"></div>
+        <div class="decoration clip-blue"><img src="images/clip_02.png" alt="Clip"></div>
+
+        <!-- 테이프 -->
+        <div class="decoration tape-beige"><img src="images/Sticker_01.png" alt="Tape"></div>
+        <div class="decoration tape-blue"><img src="images/Sticker_02.png" alt="Tape"></div>
+
+        <!-- 중앙 Portfolio 찢어진 종이 -->
+        <div class="decoration portfolio-center">
+            <img src="images/portfolio.png" alt="Portfolio">
+        </div>
+
+        <!-- To-Do List Memo -->
+        <div class="decoration todo-memo">
+            <img src="images/memo.png" alt="To Do List">
+        </div>
+
+        <!-- Tree -->
+        <div class="decoration tree-deco">
+            <img src="images/tree.png" alt="Tree">
+        </div>
+
+        <!-- Pencil Holder -->
+        <div class="decoration pencil-holder">
+            <img src="images/pencil_holder.png" alt="Pencil Holder">
+        </div>
+
+        <!-- ※ 링크 추가 방법:
+             <div class="sticker XXX-link"> 를
+             <a href="링크URL" target="_blank" class="sticker XXX-link"> 로 바꾸고
+             닫는 태그도 </div> → </a> 로 변경하면 됩니다. -->
+
+        <!-- Magnifier (우상단) -->
+        <div class="sticker magnifier-link">
+            <img src="images/Magnifier.png" alt="Magnifier">
+        </div>
+
+        <!-- Mirror (좌측 중단) -->
+        <div class="sticker mirror-link">
+            <img src="images/mirror.png" alt="Mirror">
+        </div>
+
+        <!-- Brush (좌하단) -->
+        <div class="sticker brush-link">
+            <img src="images/brush.png" alt="Brush">
+        </div>
+
+        <!-- Person 01 (달리는 노트, 하단 좌측) -->
+        <div class="sticker person01-link">
+            <img src="images/person01.png" alt="Person 01">
+        </div>
+
+        <!-- Pig (하단 중앙) -->
+        <div class="sticker pig-link">
+            <img src="images/pig.png" alt="Pig">
+        </div>
+
+        <!-- Whirlpool (하단 우측) -->
+        <div class="sticker whirlpool-link">
+            <img src="images/whirlpool.png" alt="Whirlpool">
+        </div>
+
+        <!-- Person 02 (치어링, 우측 중단) -->
+        <div class="sticker person02-link">
+            <img src="images/person02.png" alt="Person 02">
+        </div>
+
+    </div>
+
+</body>
+</html>

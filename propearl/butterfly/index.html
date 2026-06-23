@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>바다동물 미디어 아트</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <style>
+    body { margin: 0; background: #020810; overflow: hidden; }
+    canvas { display: block; transform: scaleX(-1); }
+    #loading {
+      position: absolute; top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: white; font-family: sans-serif; font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div id="loading">카메라를 허용해주세요...</div>
+  <script>
+    let video;
+    let animals = [];
+    let motionBuffer, prevFrame = null, motionPoints = [];
+
+    const TYPES = [
+      { type: 'fish', count: 300 },
+    ];
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      motionBuffer = createGraphics(160, 120);
+      motionBuffer.pixelDensity(1);
+
+      for (let { type, count } of TYPES)
+        for (let i = 0; i < count; i++)
+          animals.push(new Animal(type));
+
+      try {
+        video = createCapture(VIDEO, () => {
+          document.getElementById('loading').style.display = 'none';
+        });
+        video.size(640, 480);
+        video.hide();
+      } catch(e) {
+        document.getElementById('loading').style.display = 'none';
+      }
+      setTimeout(() => document.getElementById('loading').style.display = 'none', 4000);
+    }
+
+    function windowResized() { resizeCanvas(windowWidth, windowHeight); }
+
+    function detectMotion() {
+      if (!video) return;
+      try {
+        motionBuffer.image(video, 0, 0, 160, 120);
+        motionBuffer.loadPixels();
+        let px = motionBuffer.pixels, pts = [];
+        if (prevFrame && prevFrame.length === px.length) {
+          for (let i = 0; i < px.length; i += 4) {
+            let d = abs(px[i]-prevFrame[i]) + abs(px[i+1]-prevFrame[i+1]) + abs(px[i+2]-prevFrame[i+2]);
+            if (d > 35) {
+              let idx = i/4;
+              pts.push(createVector((idx%160)/160*width, floor(idx/160)/120*height));
+            }
+          }
+        }
+        motionPoints = pts.length > 5 ? pts : [];
+        prevFrame = new Uint8ClampedArray(px);
+      } catch(e) {}
+    }
+
+    function draw() {
+      background(2, 5, 20, 75);
+      detectMotion();
+      for (let a of animals) {
+        a.follow();
+        a.separate(animals);
+        a.update();
+        a.display();
+      }
+      if (video) {
+        push();
+        image(video, 10, height-130, 160, 120);
+        stroke(255,255,255,180); strokeWeight(2); noFill();
+        rect(10, height-130, 160, 120);
+        fill(255); noStroke(); textSize(11); textAlign(LEFT);
+        text('카메라', 14, height-134);
+        pop();
+      }
+    }
+
+    // ── 바다동물 클래스 ──────────────────────────────────────────
+    class Animal {
+      constructor(type) {
+        this.type = type;
+        this.pos  = createVector(random(width), random(height));
+        this.vel  = createVector(random(-0.5,0.5), random(-0.5,0.5));
+        this.acc  = createVector(0, 0);
+        this.phase = random(TWO_PI);
+        this.facingRight = random() > 0.5;
+
+        switch(type) {
+          case 'shark':     this.s=random(70,90);  this.maxSpeed=random(3,5);    this.sw=1.5; break;
+          case 'dolphin':   this.s=random(50,65);  this.maxSpeed=random(2.5,4);  this.sw=1.2; break;
+          case 'octopus':   this.s=random(35,50);  this.maxSpeed=random(1.5,3);  this.sw=1.0; break;
+          case 'jellyfish': this.s=random(25,38);  this.maxSpeed=random(0.8,1.5);this.sw=0.9; break;
+          case 'seahorse':  this.s=random(18,28);  this.maxSpeed=random(1,2.5);  this.sw=0.9; break;
+          default:          this.s=random(10,16);  this.maxSpeed=random(3,6);    this.sw=0.7; break;
+        }
+      }
+
+      follow() {
+        let fs = (this.type==='jellyfish') ? 0.4 : 1.0;
+        if (motionPoints.length > 5) {
+          let target = random(motionPoints).copy();
+          target.x += random(-8,8); target.y += random(-8,8);
+          let force = p5.Vector.sub(target, this.pos);
+          force.setMag(map(force.mag(), 0,400, 0.3,3.0, true) * fs);
+          this.acc.add(force);
+        } else {
+          this.acc.add(p5.Vector.random2D().mult(0.05*fs));
+        }
+      }
+
+      separate(others) {
+        let sx=0, sy=0, count=0;
+        let mdsq = (this.s*2.8)*(this.s*2.8);
+        for (let o of others) {
+          if (o===this) continue;
+          let dx=this.pos.x-o.pos.x, dy=this.pos.y-o.pos.y;
+          let dsq=dx*dx+dy*dy;
+          if (dsq < mdsq && dsq > 0) {
+            let d=sqrt(dsq); sx+=dx/d/d; sy+=dy/d/d; count++;
+          }
+        }
+        if (count > 0) {
+          let m=sqrt(sx*sx+sy*sy); if(m>0){sx/=m;sy/=m;}
+          this.acc.x+=sx*3.0; this.acc.y+=sy*3.0;
+        }
+      }
+
+      update() {
+        this.vel.add(this.acc);
+        this.vel.limit(this.maxSpeed);
+        this.pos.add(this.vel);
+        this.vel.mult(0.9);
+        this.acc.mult(0);
+        if (this.vel.x > 0.2) this.facingRight = true;
+        if (this.vel.x < -0.2) this.facingRight = false;
+        let m=this.s*2;
+        if(this.pos.x<-m) this.pos.x=width+m;
+        if(this.pos.x>width+m) this.pos.x=-m;
+        if(this.pos.y<-m) this.pos.y=height+m;
+        if(this.pos.y>height+m) this.pos.y=-m;
+      }
+
+      display() {
+        push();
+        translate(this.pos.x, this.pos.y);
+        stroke(255); strokeWeight(this.sw); noFill();
+        switch(this.type) {
+          case 'shark':     this.drawShark();     break;
+          case 'dolphin':   this.drawDolphin();   break;
+          case 'octopus':   this.drawOctopus();   break;
+          case 'jellyfish': this.drawJellyfish(); break;
+          case 'seahorse':  this.drawSeahorse();  break;
+          default:          this.drawFish();      break;
+        }
+        pop();
+      }
+
+      // ── 상어 ──
+      drawShark() {
+        let s=this.s, t=frameCount*0.08+this.phase;
+        let w = this.vel.mag()>0.3 ? sin(t)*s*0.1 : 0;
+        if (!this.facingRight) scale(-1,1);
+        // 몸통
+        beginShape();
+        vertex(s*0.55,0);
+        bezierVertex(s*0.35,-s*0.18, -s*0.45,-s*0.2, -s*0.65,s*0.02);
+        bezierVertex(-s*0.45,s*0.2,   s*0.35, s*0.2,  s*0.55,0);
+        endShape(CLOSE);
+        // 꼬리
+        line(-s*0.65,s*0.02, -s*0.95+w,-s*0.28);
+        line(-s*0.65,s*0.02, -s*0.95-w, s*0.28);
+        line(-s*0.95+w,-s*0.28, -s*0.95-w,s*0.28);
+        // 등지느러미
+        triangle(s*0,-s*0.19, s*0.2,-s*0.19, s*0.1,-s*0.48);
+        // 가슴지느러미
+        triangle(s*0.15,s*0.12, s*0.35,s*0.34, s*0,s*0.18);
+        // 뒷지느러미
+        triangle(-s*0.25,s*0.18, -s*0.1,s*0.18, -s*0.17,s*0.36);
+        // 눈
+        ellipse(s*0.33,-s*0.04, s*0.09,s*0.09);
+        // 아가미
+        strokeWeight(this.sw*0.7);
+        line(s*0.17,-s*0.12, s*0.12,s*0.1);
+        line(s*0.1,-s*0.12,  s*0.05,s*0.1);
+        line(s*0.03,-s*0.12,-s*0.02,s*0.1);
+        strokeWeight(this.sw);
+        // 입
+        line(s*0.52,s*0.04, s*0.38,s*0.1);
+      }
+
+      // ── 돌고래 ──
+      drawDolphin() {
+        let s=this.s, t=frameCount*0.1+this.phase;
+        let w = this.vel.mag()>0.3 ? sin(t)*s*0.12 : 0;
+        if (!this.facingRight) scale(-1,1);
+        // 몸통
+        beginShape();
+        vertex(s*0.6,s*0.05);
+        bezierVertex(s*0.45,-s*0.22, -s*0.4,-s*0.24, -s*0.65,0);
+        bezierVertex(-s*0.4,s*0.24,   s*0.35,s*0.28,  s*0.6,s*0.05);
+        endShape(CLOSE);
+        // 주둥이
+        line(s*0.6,s*0.05, s*0.88,-s*0.06);
+        // 꼬리
+        line(-s*0.65,0, -s*0.85,-s*0.22+w);
+        line(-s*0.65,0, -s*0.85, s*0.22+w);
+        line(-s*0.85,-s*0.22+w, -s*1.05,0+w);
+        line(-s*0.85, s*0.22+w, -s*1.05,0+w);
+        // 등지느러미
+        triangle(-s*0.05,-s*0.23, s*0.15,-s*0.23, s*0.05,-s*0.5);
+        // 가슴지느러미
+        triangle(s*0.2,s*0.12, s*0.38,s*0.3, s*0.05,s*0.23);
+        // 눈
+        ellipse(s*0.44,-s*0.05, s*0.09,s*0.09);
+        // 미소
+        arc(s*0.66,s*0.05, s*0.2,s*0.12, 0,PI);
+      }
+
+      // ── 문어 ──
+      drawOctopus() {
+        let s=this.s, t=frameCount*0.07+this.phase;
+        // 몸통(외투막)
+        ellipse(0,-s*0.35, s*0.95,s*0.85);
+        // 눈
+        ellipse(-s*0.22,-s*0.42, s*0.2,s*0.2);
+        ellipse( s*0.22,-s*0.42, s*0.2,s*0.2);
+        ellipse(-s*0.22,-s*0.42, s*0.09,s*0.09);
+        ellipse( s*0.22,-s*0.42, s*0.09,s*0.09);
+        // 다리 8개
+        for (let i=0;i<8;i++) {
+          let angle=map(i,0,8,-PI*0.75,PI*0.75);
+          let bx=sin(angle)*s*0.4;
+          let w1=sin(t+i*0.8)*s*0.22, w2=sin(t+i*0.8+1)*s*0.18;
+          beginShape();
+          vertex(bx,s*0.05);
+          bezierVertex(bx+w1,s*0.38, bx+w2,s*0.72, bx+sin(t+i)*s*0.12,s*1.05);
+          endShape();
+        }
+      }
+
+      // ── 해파리 ──
+      drawJellyfish() {
+        let s=this.s, t=frameCount*0.06+this.phase;
+        let pulse=map(sin(t),-1,1, 0.82,1.0);
+        let pw=s*2*pulse, ph=s*1.3*pulse;
+        // 종(bell)
+        arc(0,0, pw,ph, PI,TWO_PI);
+        line(-pw/2,0, pw/2,0);
+        // 내부 패턴
+        arc(0,s*0.05, pw*0.65,ph*0.6, PI,TWO_PI);
+        // 촉수
+        for (let i=0;i<7;i++) {
+          let tx=map(i,0,6,-pw*0.44,pw*0.44);
+          let len=s*(0.8+(i%3)*0.4);
+          beginShape();
+          for (let y=0;y<=len;y+=s*0.12)
+            vertex(tx+sin(t*1.2+y*0.25+i*1.1)*s*0.12, y);
+          endShape();
+        }
+      }
+
+      // ── 해마 ──
+      drawSeahorse() {
+        let s=this.s, t=frameCount*0.12+this.phase;
+        let fw=sin(t*1.5)*s*0.1;
+        if (!this.facingRight) scale(-1,1);
+        // 몸통 S자
+        beginShape();
+        curveVertex(s*0.18,-s*0.55); curveVertex(s*0.18,-s*0.55);
+        curveVertex(s*0.22,-s*0.25);
+        curveVertex(s*0.02, s*0.05);
+        curveVertex(-s*0.18,s*0.35);
+        curveVertex(-s*0.08,s*0.6);   curveVertex(-s*0.08,s*0.6);
+        endShape();
+        // 머리
+        ellipse(s*0.14,-s*0.65, s*0.32,s*0.38);
+        // 주둥이
+        line(s*0.3,-s*0.57, s*0.56,-s*0.7);
+        // 관모(crown)
+        line(s*0.1,-s*0.84, -s*0.04,-s*1.04);
+        line(s*0.1,-s*0.84,  s*0.16,-s*1.06);
+        line(s*0.1,-s*0.84,  s*0.28,-s*0.98);
+        // 눈
+        ellipse(s*0.24,-s*0.68, s*0.12,s*0.12);
+        // 등지느러미
+        strokeWeight(this.sw*0.7);
+        line(s*0.2,-s*0.38, s*0.42+fw,-s*0.3);
+        line(s*0.12,-s*0.18, s*0.38+fw,-s*0.1);
+        line(s*0.02, s*0.0,  s*0.28+fw, s*0.06);
+        strokeWeight(this.sw);
+        // 말린 꼬리
+        beginShape();
+        curveVertex(-s*0.08,s*0.6);  curveVertex(-s*0.08,s*0.6);
+        curveVertex( s*0.08,s*0.75);
+        curveVertex( s*0.2, s*0.88);
+        curveVertex( s*0.18,s*1.0);
+        curveVertex( s*0.04,s*0.96);  curveVertex(s*0.04,s*0.96);
+        endShape();
+        // 몸통 마디
+        strokeWeight(this.sw*0.55);
+        for (let i=0;i<5;i++) {
+          let ry=map(i,0,4,-s*0.4,s*0.5);
+          let rx=map(i,0,4,s*0.22,-s*0.12);
+          line(rx-s*0.1,ry, rx+s*0.1,ry);
+        }
+      }
+
+      // ── 작은 물고기 ──
+      drawFish() {
+        let s=this.s, t=frameCount*0.25+this.phase;
+        let w = this.vel.mag()>0.3 ? sin(t)*s*0.25 : 0;
+        if (!this.facingRight) scale(-1,1);
+        // 몸통
+        ellipse(0,0, s*1.6,s*0.75);
+        // 꼬리
+        line(-s*0.8,0, -s*1.15+w,-s*0.42);
+        line(-s*0.8,0, -s*1.15-w, s*0.42);
+        line(-s*1.15+w,-s*0.42, -s*1.15-w,s*0.42);
+        // 눈
+        ellipse(s*0.42,-s*0.05, s*0.2,s*0.2);
+        // 등지느러미
+        triangle(-s*0.05,-s*0.37, s*0.25,-s*0.37, s*0.1,-s*0.62);
+      }
+    }
+  </script>
+</body>
+</html>

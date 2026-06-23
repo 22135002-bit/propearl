@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Magic Mirror Media Art</title>
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      overflow: hidden;
+      height: 100vh;
+      position: relative;
+    }
+
+    /* 저장된 스냅샷을 배경으로 보여주는 이미지 */
+    #bg-img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      opacity: 0;
+      transition: opacity 1s ease-in-out;
+      z-index: 0;
+    }
+
+    /* 동그라미 거울 */
+    .mirror-circle {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 80vmin;
+      height: 80vmin;
+      border-radius: 50%;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scaleX(-1);
+      filter: url(#wobble-filter);
+    }
+
+    .blur-ring {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      mask-image: radial-gradient(circle at center, transparent 30vmin, black 40vmin);
+      -webkit-mask-image: radial-gradient(circle at center, transparent 30vmin, black 40vmin);
+      pointer-events: none;
+    }
+
+    svg {
+      position: absolute;
+      width: 0; height: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <img id="bg-img" src="" alt="">
+
+  <div class="mirror-circle">
+    <video id="webcam" autoplay playsinline></video>
+    <div class="blur-ring"></div>
+  </div>
+
+  <svg>
+    <filter id="wobble-filter">
+      <feTurbulence
+        type="fractalNoise"
+        baseFrequency="0.015"
+        numOctaves="3"
+        result="noise"
+        id="turbulence" />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="noise"
+        scale="20"
+        xChannelSelector="R"
+        yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <script>
+    const video = document.getElementById('webcam');
+    const turbulence = document.getElementById('turbulence');
+    const bgImg = document.getElementById('bg-img');
+
+    const snapshots = [];
+    let snapIndex = 0;
+
+    async function setupCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { width: 1280, height: 720 }
+        });
+        video.srcObject = stream;
+      } catch (err) {
+        alert("카메라 권한을 허용해야 거울이 작동합니다.");
+      }
+    }
+
+    // 현재 웹캠 화면을 캡처해서 snapshots 배열에 저장
+    function captureSnapshot() {
+      if (video.videoWidth === 0) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1); // 거울 반전 적용
+      ctx.drawImage(video, 0, 0);
+      snapshots.push(canvas.toDataURL('image/jpeg', 0.8));
+    }
+
+    // 저장된 스냅샷을 배경에 페이드 전환으로 표시
+    function showNextBackground() {
+      if (snapshots.length === 0) return;
+      bgImg.style.opacity = '0';
+      setTimeout(() => {
+        bgImg.src = snapshots[snapIndex % snapshots.length];
+        bgImg.style.opacity = '0.55';
+        snapIndex++;
+      }, 900);
+    }
+
+    // 5초마다 캡처 + 배경 전환
+    setInterval(() => {
+      captureSnapshot();
+      showNextBackground();
+    }, 5000);
+
+    // 울렁거리는 애니메이션
+    let frame = 0;
+    function animateWobble() {
+      frame += 0.05;
+      const freqX = 0.015 + Math.sin(frame * 0.1) * 0.003;
+      const freqY = 0.015 + Math.cos(frame * 0.1) * 0.003;
+      turbulence.setAttribute('baseFrequency', `${freqX} ${freqY}`);
+      requestAnimationFrame(animateWobble);
+    }
+
+    setupCamera();
+    animateWobble();
+  </script>
+</body>
+</html>
